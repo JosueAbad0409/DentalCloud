@@ -35,4 +35,16 @@ public class UserController {
       @PathVariable UUID id, @Valid @RequestBody ActiveRequestDto request) {
     return ResponseEntity.status(200).body(StatusMapper.output(service.status(id, request)));
   }
+
+  @GetMapping("/users/unlinked-doctors")
+  @PreAuthorize("hasRole('ADMIN')")
+  public Object unlinked() {
+    return service.unlinked();
+  }
+
+  @PutMapping("/users/{id}")
+  @PreAuthorize("hasRole('ADMIN')")
+  public Object update(@PathVariable UUID id, @Valid @RequestBody UserEditRequestDto input) {
+    return service.update(id, input);
+  }
 }

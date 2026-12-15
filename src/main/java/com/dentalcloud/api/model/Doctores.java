@@ -26,8 +26,8 @@ public class Doctores {
   @Column(name = "nombre")
   private String nombre;
 
-  @Column(name = "especialidad")
-  private String especialidad;
+  @Column(name = "especialidad_id")
+  private UUID especialidadId;
 
   @Column(name = "color")
   private String color;

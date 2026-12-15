@@ -18,41 +18,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class DoctorServiceImpl implements DoctorService {
   private final DentalRepository db;
-  private final DoctoresRepository doctors;
-  private final ModelMapper mapper;
-
-  private Row change(UUID id, Row data) {
-    var d = db.update("doctores", id, data);
-    if (Boolean.FALSE.equals(d.get("activo")))
-      db.run(
-          "update tokens_sesion set revocado_el=now() where usuario_id in(select id from usuarios where doctor_id=?) and revocado_el is null",
-          id);
-    return d;
-  }
 
   @Override
   public Object list() {
-    db.audit();
-    return mapper.list(doctors.findByActivoTrueOrderByNombre());
-  }
-
-  @Override
-  public Object create(DoctorRequestDto request) {
-    db.audit();
-    Row b = db.body(request);
-    return db.insert("doctores", b);
-  }
-
-  @Override
-  public Object update(UUID id, DoctorRequestDto request) {
-    db.audit();
-    Row b = db.body(request);
-    return change(id, b);
-  }
-
-  @Override
-  public Object delete(UUID id) {
-    db.audit();
-    return change(id, Row.of("activo", false));
+    return db.list(
+        """
+        select d.id,d.nombre,d.color,e.nombre especialidad,d.especialidad_id,
+        (d.activo and e.activo and coalesce(u.activo,?)) activo
+        from doctores d join especialidades e on e.id=d.especialidad_id
+        left join usuarios u on u.doctor_id=d.id
+        where u.id is not null or ? or exists(select 1 from consultas c where c.doctor_id=d.id)
+        or exists(select 1 from citas a where a.doctor_id=d.id)
+        order by d.nombre
+        """,
+        db.demo(),
+        db.demo());
   }
 }

@@ -280,7 +280,8 @@ class DentalIntegrationTest {
     post(path + "/payments", Map.of("metodo", "efectivo", "monto", 1), 409);
     assertTrue(
         sql.queryForObject(
-            "select count(*)>0 from registro_auditoria where accion='ANULAR' and usuario_id is not null and direccion_ip is not null",
+            "select count(*)>0 from registro_auditoria where accion='ANULAR' and usuario_id is not"
+                + " null and direccion_ip is not null",
             Boolean.class));
   }
 
@@ -288,7 +289,9 @@ class DentalIntegrationTest {
   void files() throws Exception {
     String content = "prueba\u0000datos",
         payload =
-            "--dental\r\nContent-Disposition: form-data; name=\"files\"; filename=\"data.xyz\"\r\nContent-Type: application/octet-stream\r\n\r\n"
+            "--dental\r\n"
+                + "Content-Disposition: form-data; name=\"files\"; filename=\"data.xyz\"\r\n"
+                + "Content-Type: application/octet-stream\r\n\r\n"
                 + content
                 + "\r\n--dental--\r\n";
     var upload =
@@ -429,7 +432,9 @@ class DentalIntegrationTest {
             d);
     post("/users", account, 201);
     var t = post("/auth/login", account.only("email password"), 200).get("accessToken").asString();
-    var other = get("/doctors").get(1).get("id").asString();
+    var other =
+        sql.queryForObject(
+            "select id::text from doctores where id<>?::uuid limit 1", String.class, d);
     assertEquals(
         403,
         send(
@@ -470,5 +475,43 @@ class DentalIntegrationTest {
       }
     }
     assertEquals(76, count);
+  }
+
+  @Test
+  void specialtyAndAccount() throws Exception {
+    var specialty = post("/specialties", Row.of("nombre", " Cirugía  oral "), 201);
+    assertEquals("Cirugía oral", specialty.get("nombre").asString());
+    assertEquals(2, specialty.size());
+    assertEquals(
+        409, send("POST", "/specialties", Row.of("nombre", "cirugía oral"), token).statusCode());
+    String id = specialty.get("id").asString();
+    var account =
+        Row.of(
+            "email",
+            "equipo@example.org",
+            "rol",
+            "doctor",
+            "nombre",
+            "Zoe",
+            "password",
+            "ClaveEquipo.123",
+            "especialidad_id",
+            id);
+    var created = post("/users", account, 201);
+    assertFalse(created.has("hash_contrasena"));
+    assertEquals(409, send("DELETE", "/specialties/" + id, null, token).statusCode());
+    call("PUT", "/specialties/" + id, Row.of("nombre", "Cirugía bucal"), 200);
+    call(
+        "PUT",
+        "/users/" + created.get("id").asString(),
+        account.only("nombre email especialidad_id").with("nombre", "Zoe Pérez"),
+        200);
+    assertEquals(
+        "Zoe Pérez / Cirugía bucal",
+        sql.queryForObject(
+            "select d.nombre || ' / ' || e.nombre from doctores d join especialidades e on"
+                + " d.especialidad_id=e.id where d.id=?::uuid",
+            String.class,
+            created.get("doctor_id").asString()));
   }
 }

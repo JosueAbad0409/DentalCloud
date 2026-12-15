@@ -43,7 +43,7 @@ public class CitaServiceImpl implements CitaService {
     b.put("termina_el", end);
     if (!"cancelada".equals(old.str("estado"))) {
       db.patient(old.uuid("paciente_id"));
-      db.one("select id from doctores where id=? and activo for update", doctor);
+      db.doctor(doctor);
       var hit =
           db.first(
               """

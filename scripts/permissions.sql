@@ -14,4 +14,5 @@ REVOKE DELETE ON dental.facturas, dental.detalles_factura, dental.pagos,
 REVOKE UPDATE ON dental.detalles_factura, dental.pagos, dental.odontogramas,
  dental.odontograma_dientes, dental.odontograma_superficies, dental.consentimientos_pacientes FROM dental_api;
 GRANT EXECUTE ON FUNCTION dental.siguiente(text) TO dental_api;
+REVOKE DELETE ON dental.especialidades FROM dental_api;
 COMMIT;

@@ -12,6 +12,12 @@ import tools.jackson.databind.ObjectMapper;
 @lombok.RequiredArgsConstructor
 public class DentalRepository {
   private final JdbcTemplate jdbc;
+  private final org.springframework.core.env.Environment environment;
+
+  public boolean demo() {
+    return environment.getProperty("SEED_DEMO", Boolean.class, false);
+  }
+
   private final ObjectMapper mapper;
 
   public void audit() {
@@ -125,6 +131,14 @@ public class DentalRepository {
   }
 
   public void doctor(UUID id) {
-    one("select id from doctores where id=? and activo for share", id);
+    ApiException.check(
+        first(
+                "select d.id from doctores d left join usuarios u on u.doctor_id=d.id where d.id=?"
+                    + " and d.activo and coalesce(u.activo,?) for update of d",
+                id,
+                demo())
+            != null,
+        409,
+        "Selecciona un odontólogo con cuenta activa");
   }
 }

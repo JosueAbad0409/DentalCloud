@@ -521,7 +521,7 @@
           "users"
         ],
         "summary": "POST /users",
-        "description": "Roles admin",
+        "description": "Admin. El rol doctor requiere especialidad_id o un doctor_id previo sin cuenta. Los demás roles no admiten campos clínicos.",
         "security": [
           {
             "bearerAuth": []
@@ -563,6 +563,18 @@
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "especialidad_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "telefono": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
                   }
                 },
                 "required": [
@@ -1439,246 +1451,13 @@
           "doctors"
         ],
         "summary": "GET /doctors",
-        "description": "Roles admin, doctor, recepcion",
+        "description": "Directorio clínico. Usar solo activo=true para asignar citas o consultas.",
         "security": [
           {
             "bearerAuth": []
           }
         ],
         "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Operación exitosa"
-          },
-          "400": {
-            "description": "Datos inválidos"
-          },
-          "401": {
-            "description": "Sesión inválida"
-          },
-          "403": {
-            "description": "Acceso denegado"
-          },
-          "404": {
-            "description": "No encontrado"
-          },
-          "409": {
-            "description": "Conflicto"
-          },
-          "413": {
-            "description": "Tamaño excedido"
-          },
-          "429": {
-            "description": "Demasiadas solicitudes"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "doctors"
-        ],
-        "summary": "POST /doctors",
-        "description": "Roles admin",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "nombre": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 250
-                  },
-                  "especialidad": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 250
-                  },
-                  "color": {
-                    "type": "string",
-                    "pattern": "^#[0-9a-f]{6}$"
-                  },
-                  "telefono": {
-                    "nullable": true,
-                    "type": "string",
-                    "pattern": "^\\+593[2-9]\\d{7,8}$"
-                  },
-                  "email": {
-                    "nullable": true,
-                    "type": "string",
-                    "maxLength": 254,
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  },
-                  "activo": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "nombre",
-                  "especialidad",
-                  "color"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Operación exitosa"
-          },
-          "400": {
-            "description": "Datos inválidos"
-          },
-          "401": {
-            "description": "Sesión inválida"
-          },
-          "403": {
-            "description": "Acceso denegado"
-          },
-          "404": {
-            "description": "No encontrado"
-          },
-          "409": {
-            "description": "Conflicto"
-          },
-          "413": {
-            "description": "Tamaño excedido"
-          },
-          "429": {
-            "description": "Demasiadas solicitudes"
-          }
-        }
-      }
-    },
-    "/doctors/{id}": {
-      "put": {
-        "tags": [
-          "doctors"
-        ],
-        "summary": "PUT /doctors/{id}",
-        "description": "Roles admin",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "nombre": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 250
-                  },
-                  "especialidad": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 250
-                  },
-                  "color": {
-                    "type": "string",
-                    "pattern": "^#[0-9a-f]{6}$"
-                  },
-                  "telefono": {
-                    "nullable": true,
-                    "type": "string",
-                    "pattern": "^\\+593[2-9]\\d{7,8}$"
-                  },
-                  "email": {
-                    "nullable": true,
-                    "type": "string",
-                    "maxLength": 254,
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  },
-                  "activo": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "nombre",
-                  "especialidad",
-                  "color"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Operación exitosa"
-          },
-          "400": {
-            "description": "Datos inválidos"
-          },
-          "401": {
-            "description": "Sesión inválida"
-          },
-          "403": {
-            "description": "Acceso denegado"
-          },
-          "404": {
-            "description": "No encontrado"
-          },
-          "409": {
-            "description": "Conflicto"
-          },
-          "413": {
-            "description": "Tamaño excedido"
-          },
-          "429": {
-            "description": "Demasiadas solicitudes"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "doctors"
-        ],
-        "summary": "DELETE /doctors/{id}",
-        "description": "Roles admin",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "Operación exitosa"
@@ -5819,6 +5598,360 @@
         ],
         "summary": "GET /reports/export/patients.csv",
         "description": "Roles admin",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "413": {
+            "description": "Tamaño excedido"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          }
+        }
+      }
+    },
+    "/specialties": {
+      "get": {
+        "tags": [
+          "specialties"
+        ],
+        "summary": "GET /specialties",
+        "description": "Solo administración",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "413": {
+            "description": "Tamaño excedido"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "specialties"
+        ],
+        "summary": "POST /specialties",
+        "description": "Solo administración",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  }
+                },
+                "required": [
+                  "nombre"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "413": {
+            "description": "Tamaño excedido"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          }
+        }
+      }
+    },
+    "/specialties/{id}": {
+      "put": {
+        "tags": [
+          "specialties"
+        ],
+        "summary": "PUT /specialties/{id}",
+        "description": "Solo administración",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  }
+                },
+                "required": [
+                  "nombre"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "413": {
+            "description": "Tamaño excedido"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "specialties"
+        ],
+        "summary": "DELETE /specialties/{id}",
+        "description": "Solo administración",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "413": {
+            "description": "Tamaño excedido"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "put": {
+        "tags": [
+          "users"
+        ],
+        "summary": "PUT /users/{id}",
+        "description": "Admin. Mantiene el rol y el vínculo. Para odontólogos se requiere especialidad_id.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "especialidad_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "telefono": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "413": {
+            "description": "Tamaño excedido"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          }
+        }
+      }
+    },
+    "/users/unlinked-doctors": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "GET /users/unlinked-doctors",
+        "description": "Solo administración",
         "security": [
           {
             "bearerAuth": []

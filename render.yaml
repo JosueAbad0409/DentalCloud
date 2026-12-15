@@ -10,7 +10,13 @@ services:
       - key: SEED_DEMO
         value: "false"
       - key: AUTO_MIGRATE
-        value: "false"
+        value: "true"
+      - key: SPRING_FLYWAY_LOCATIONS
+        value: "classpath:db/migration,classpath:db/render"
+      - key: SPRING_FLYWAY_USER
+        sync: false
+      - key: SPRING_FLYWAY_PASSWORD
+        sync: false
       - key: STORAGE
         value: s3
       - key: SMTP_TLS

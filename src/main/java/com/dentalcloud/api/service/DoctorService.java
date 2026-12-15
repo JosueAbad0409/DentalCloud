@@ -8,10 +8,4 @@ import org.springframework.http.*;
 
 public interface DoctorService {
   Object list();
-
-  Object create(DoctorRequestDto request);
-
-  Object update(UUID id, DoctorRequestDto request);
-
-  Object delete(UUID id);
 }
